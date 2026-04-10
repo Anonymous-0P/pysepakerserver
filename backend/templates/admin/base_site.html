@@ -1,0 +1,126 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} | PySpeaker Admin{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  :root {
+    --ps-bg: #f3f7fb;
+    --ps-card: #ffffff;
+    --ps-text: #12364f;
+    --ps-muted: #4a6a81;
+    --ps-blue-700: #1f4f72;
+    --ps-blue-500: #2f77a9;
+    --ps-border: #d7e4ee;
+  }
+
+  body {
+    background:
+      radial-gradient(900px 380px at 8% -5%, #e8f2fb 0%, transparent 55%),
+      radial-gradient(760px 320px at 92% 0%, #edf6ff 0%, transparent 50%),
+      var(--ps-bg);
+    color: var(--ps-text);
+  }
+
+  #header {
+    background: linear-gradient(120deg, var(--ps-blue-700), var(--ps-blue-500));
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(15, 31, 44, 0.16);
+  }
+
+  #header a:link,
+  #header a:visited {
+    color: #e8f3fd;
+  }
+
+  #branding h1 a:link,
+  #branding h1 a:visited {
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  #content {
+    background: transparent;
+  }
+
+  .module,
+  #changelist .module,
+  .submit-row {
+    border-radius: 14px;
+    border: 1px solid var(--ps-border);
+    background: var(--ps-card);
+    box-shadow: 0 8px 24px rgba(15, 31, 44, 0.07);
+    overflow: hidden;
+  }
+
+  .module h2,
+  .module caption,
+  .inline-group h2 {
+    background: linear-gradient(90deg, #1f4f72, #2f77a9);
+    color: #fff;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  #content-main .module table tbody tr {
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+
+  #content-main .module table tbody tr:hover {
+    transform: translateX(2px);
+    background: #f6fbff;
+  }
+
+  .button,
+  input[type="submit"],
+  input[type="button"],
+  .submit-row input,
+  a.button {
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #1f4f72, #2f77a9);
+    color: #fff;
+    font-weight: 600;
+    padding-inline: 16px;
+  }
+
+  a.button,
+  a.button:link,
+  a.button:visited,
+  a.button:hover,
+  a.button:active,
+  a.button:focus {
+    color: #fff !important;
+    text-decoration: none;
+  }
+
+  .button:hover,
+  input[type="submit"]:hover,
+  input[type="button"]:hover,
+  a.button:hover {
+    filter: brightness(1.05);
+  }
+
+  div.breadcrumbs {
+    background: #f7fbff;
+    border-bottom: 1px solid var(--ps-border);
+    color: var(--ps-muted);
+  }
+
+  #user-tools {
+    font-weight: 600;
+  }
+</style>
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}">PySpeaker Administration</a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

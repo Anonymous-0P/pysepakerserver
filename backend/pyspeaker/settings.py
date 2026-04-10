@@ -1,0 +1,437 @@
+from pathlib import Path
+from datetime import timedelta
+import os
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+def _load_dotenv(path):
+    if not path or not os.path.exists(path):
+        return
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            for raw_line in handle:
+                line = raw_line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if line.startswith("export "):
+                    line = line[len("export "):].strip()
+                if "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                key = key.strip()
+                value = value.strip()
+                if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+                    value = value[1:-1]
+                if key:
+                    os.environ.setdefault(key, value)
+    except OSError:
+        # Optional .env; ignore if unreadable.
+        pass
+
+
+_load_dotenv(os.path.join(BASE_DIR, ".env"))
+
+
+def _get_env(key, default=None):
+    return os.environ.get(key, default)
+
+
+def _get_env_bool(key, default=False):
+    value = os.environ.get(key)
+    if value is None:
+        return default
+    value = value.strip().lower()
+    if value in {"1", "true", "yes", "on", "y", "t"}:
+        return True
+    if value in {"0", "false", "no", "off", "n", "f"}:
+        return False
+    return default
+
+
+def _has_module(name):
+    try:
+        __import__(name)
+        return True
+    except Exception:
+        return False
+
+
+def _get_env_list(key, default=None):
+    value = os.environ.get(key)
+    if value is None:
+        return default if default is not None else []
+    items = [item.strip() for item in value.split(",")]
+    return [item for item in items if item]
+
+
+def _get_env_int(key, default=0):
+    value = os.environ.get(key)
+    if value is None:
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+SECRET_KEY = _get_env("SECRET_KEY", "django-insecure-PySpeaker-secret-key")
+DEBUG = _get_env_bool("DEBUG", True)
+ENABLE_JAZZMIN = _get_env_bool("ENABLE_JAZZMIN", _has_module("jazzmin"))
+
+DEFAULT_ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+ALLOWED_HOSTS = _get_env_list("ALLOWED_HOSTS", None)
+if not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = DEFAULT_ALLOWED_HOSTS if DEBUG else []
+if DEBUG:
+    # Allow any ngrok-free.dev subdomain during local dev to avoid churn.
+    if ".ngrok-free.dev" not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(".ngrok-free.dev")
+
+
+# ======================
+# INSTALLED APPS
+# ======================
+INSTALLED_APPS = [
+    "jazzmin" if ENABLE_JAZZMIN else None,  # ⭐ modern admin UI
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+
+    "rest_framework",
+    "corsheaders",
+
+    "apps.users",
+    "apps.speakers",
+    "apps.requests",
+    "apps.adminpanel",
+    "apps.feedback",
+]
+INSTALLED_APPS = [app for app in INSTALLED_APPS if app]
+
+
+# ======================
+# JAZZMIN THEME (⭐ MAIN PART)
+# ======================
+JAZZMIN_SETTINGS = {
+    "site_title": "PySpeaker Admin",
+    "site_header": "PySpeaker",
+    "site_brand": "PySpeaker",
+    "welcome_sign": "Welcome to PySpeaker Control Center",
+    "site_logo": "admin/pyspeaker-logo.svg",
+    "site_icon": "admin/pyspeaker-logo.svg",
+    "site_logo_classes": "brand-image img-circle elevation-3",
+
+    "topmenu_links": [
+        {"name": "Speakers", "url": "/admin/speakers/speakerprofile/"},
+        {"name": "Requests", "url": "/admin/requests/speakerrequest/"},
+    ],
+
+    "icons": {
+        "users.UserProfile": "fas fa-user",
+        "speakers.SpeakerProfile": "fas fa-microphone",
+        "requests.SpeakerRequest": "fas fa-envelope",
+    },
+
+    "order_with_respect_to": [
+        "speakers",
+        "requests",
+        "users",
+    ],
+
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "theme": "flatly",
+
+    # ⭐ REMOVE RECENT ACTIONS
+    "show_recent": False,
+
+    # ⭐ OPTIONAL UI CLEANUP
+    "show_ui_builder": False,
+    "related_modal_active": False,
+    "hide_apps": ["auth"],
+
+    # ⭐ CUSTOM CSS
+    "custom_css": "admin/custom.css",
+}
+
+# ======================
+# MIDDLEWARE
+# ======================
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+
+ROOT_URLCONF = "pyspeaker.urls"
+APPEND_SLASH = True
+
+
+# ======================
+# TEMPLATES
+# ======================
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+AUTHENTICATION_BACKENDS = [
+    "apps.users.backends.EmailOrUsernameBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+WSGI_APPLICATION = "pyspeaker.wsgi.application"
+
+
+# ======================
+# DATABASE
+# ======================
+DB_ENGINE = _get_env("DB_ENGINE")
+if DB_ENGINE:
+    DATABASES = {
+        "default": {
+            "ENGINE": DB_ENGINE,
+            "NAME": _get_env("DB_NAME", ""),
+            "USER": _get_env("DB_USER", ""),
+            "PASSWORD": _get_env("DB_PASSWORD", ""),
+            "HOST": _get_env("DB_HOST", ""),
+            "PORT": _get_env("DB_PORT", ""),
+        }
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+
+
+# ======================
+# CACHING
+# ======================
+PUBLIC_API_CACHE_SECONDS = _get_env_int("PUBLIC_API_CACHE_SECONDS", 60)
+
+CACHES = {
+    "default": {
+        "BACKEND": _get_env(
+            "CACHE_BACKEND",
+            "django.core.cache.backends.locmem.LocMemCache",
+        ),
+        "LOCATION": _get_env("CACHE_LOCATION", "pyspeaker-cache"),
+    }
+}
+
+
+# ======================
+# PASSWORD VALIDATION
+# ======================
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+]
+
+
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "Asia/Kolkata"
+USE_I18N = True
+USE_TZ = True
+
+
+STATIC_URL = _get_env("STATIC_URL", "/static/")
+STATIC_ROOT = Path(_get_env("STATIC_ROOT", str(BASE_DIR / "staticfiles")))
+STATICFILES_DIRS = []
+_project_static_dir = BASE_DIR / "static"
+if _project_static_dir.exists():
+    STATICFILES_DIRS.append(_project_static_dir)
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# ======================
+# DRF + JWT
+# ======================
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+    ),
+    "DEFAULT_PERMISSION_CLASSES": (
+        "rest_framework.permissions.AllowAny",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "login": _get_env("LOGIN_RATE_LIMIT", "10/min"),
+        "register": _get_env("REGISTER_RATE_LIMIT", "5/min"),
+        "admin_login": _get_env("ADMIN_LOGIN_RATE_LIMIT", "5/min"),
+        "employee_login": _get_env("EMPLOYEE_LOGIN_RATE_LIMIT", "5/min"),
+    },
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=2),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+ADMIN_ACCESS_LOGIN_MAX_ATTEMPTS = _get_env_int(
+    "ADMIN_ACCESS_LOGIN_MAX_ATTEMPTS",
+    10,
+)
+ADMIN_ACCESS_LOGIN_WINDOW_SECONDS = _get_env_int(
+    "ADMIN_ACCESS_LOGIN_WINDOW_SECONDS",
+    60,
+)
+
+
+# ======================
+# FRONTEND
+# ======================
+# Temporary hard-set for ngrok testing (override via env when ready).
+FRONTEND_BASE_URL = _get_env(
+    "FRONTEND_BASE_URL",
+    "https://fleecier-haemocytoblastic-cathryn.ngrok-free.dev",
+)
+BACKEND_BASE_URL = _get_env("BACKEND_BASE_URL", "http://127.0.0.1:8000")
+
+# ======================
+# CORS
+# ======================
+DEFAULT_CORS_ALLOWED_ORIGINS = [FRONTEND_BASE_URL, "http://localhost:3000"]
+CORS_ALLOWED_ORIGINS = _get_env_list("CORS_ALLOWED_ORIGINS", None)
+if not CORS_ALLOWED_ORIGINS:
+    CORS_ALLOWED_ORIGINS = (
+        DEFAULT_CORS_ALLOWED_ORIGINS if DEBUG else [FRONTEND_BASE_URL]
+    )
+CORS_ALLOW_CREDENTIALS = True
+
+# Allow ngrok subdomains in dev without editing env on every restart.
+CORS_ALLOWED_ORIGIN_REGEXES = _get_env_list("CORS_ALLOWED_ORIGIN_REGEXES", None)
+if not CORS_ALLOWED_ORIGIN_REGEXES:
+    CORS_ALLOWED_ORIGIN_REGEXES = []
+if DEBUG and r"^https://.*\.ngrok-free\.dev$" not in CORS_ALLOWED_ORIGIN_REGEXES:
+    CORS_ALLOWED_ORIGIN_REGEXES.append(r"^https://.*\.ngrok-free\.dev$")
+
+CSRF_TRUSTED_ORIGINS = _get_env_list("CSRF_TRUSTED_ORIGINS", None)
+if not CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS = []
+if DEBUG and "https://*.ngrok-free.dev" not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append("https://*.ngrok-free.dev")
+
+
+# ======================
+# EMAIL
+# ======================
+EMAIL_BACKEND = _get_env(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.smtp.EmailBackend",
+)
+EMAIL_HOST = _get_env("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(_get_env("EMAIL_PORT", 587))
+EMAIL_USE_TLS = _get_env_bool("EMAIL_USE_TLS", True)
+EMAIL_HOST_USER = _get_env("EMAIL_HOST_USER", "varunkul2005@gmail.com")
+EMAIL_HOST_PASSWORD = _get_env("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = _get_env(
+    "DEFAULT_FROM_EMAIL",
+    "PySpeaker <varunkul2005@gmail.com>",
+)
+EMAIL_ASYNC_ENABLED = _get_env_bool("EMAIL_ASYNC_ENABLED", True)
+
+
+# ======================
+# MEDIA
+# ======================
+MEDIA_URL = _get_env("MEDIA_URL", "/media/")
+MEDIA_ROOT = Path(_get_env("MEDIA_ROOT", str(BASE_DIR / "media")))
+
+
+# ======================
+# SECURITY (PRODUCTION)
+# ======================
+if not DEBUG:
+    SECURE_SSL_REDIRECT = _get_env_bool("SECURE_SSL_REDIRECT", True)
+    SESSION_COOKIE_SECURE = _get_env_bool("SESSION_COOKIE_SECURE", True)
+    CSRF_COOKIE_SECURE = _get_env_bool("CSRF_COOKIE_SECURE", True)
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
+# ======================
+# LOGGING
+# ======================
+DEFAULT_LOG_LEVEL = _get_env("LOG_LEVEL", "INFO")
+DJANGO_LOG_LEVEL = _get_env("DJANGO_LOG_LEVEL", DEFAULT_LOG_LEVEL)
+APP_LOG_LEVEL = _get_env("APP_LOG_LEVEL", DEFAULT_LOG_LEVEL)
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "standard": {
+            "format": "%(asctime)s %(levelname)s %(name)s %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "standard",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": DEFAULT_LOG_LEVEL,
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": DJANGO_LOG_LEVEL,
+            "propagate": False,
+        },
+        "apps": {
+            "handlers": ["console"],
+            "level": APP_LOG_LEVEL,
+            "propagate": False,
+        },
+    },
+}
+
+
+# ======================
+# ERROR MONITORING (SENTRY)
+# ======================
+SENTRY_DSN = _get_env("SENTRY_DSN")
+SENTRY_ENVIRONMENT = _get_env("SENTRY_ENVIRONMENT", "development")
+SENTRY_TRACES_SAMPLE_RATE = float(_get_env("SENTRY_TRACES_SAMPLE_RATE", 0.0))
+SENTRY_PROFILES_SAMPLE_RATE = float(_get_env("SENTRY_PROFILES_SAMPLE_RATE", 0.0))
+
+if SENTRY_DSN:
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.django import DjangoIntegration
+
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            environment=SENTRY_ENVIRONMENT,
+            traces_sample_rate=SENTRY_TRACES_SAMPLE_RATE,
+            profiles_sample_rate=SENTRY_PROFILES_SAMPLE_RATE,
+            integrations=[DjangoIntegration()],
+        )
+    except ImportError:
+        # Sentry is optional; skip if dependency isn't installed.
+        pass

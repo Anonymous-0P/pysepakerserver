@@ -1,0 +1,93 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+
+<div style="padding:20px;">
+
+  <h1 style="margin-bottom:25px; display:flex; align-items:center; gap:12px;">
+    <img
+      src="{% static 'admin/pyspeaker-logo.svg' %}"
+      alt="PySpeaker"
+      style="width:40px; height:40px; border-radius:10px; box-shadow:0 6px 14px rgba(18,54,79,0.22);"
+    />
+    PySpeaker Dashboard
+  </h1>
+
+  <style>
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      max-width: 980px;
+    }
+
+    .dashboard-card {
+      background: #fff;
+      border: 1px solid #d7e4ee;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(15, 31, 44, 0.07);
+    }
+
+    .stat-number {
+      font-size: 34px;
+      font-weight: 700;
+      color: #12364f;
+      margin: 8px 0 4px;
+    }
+
+    .stat-label {
+      color: #4a6a81;
+      font-size: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .dashboard-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .dashboard-card .button,
+    .dashboard-card .button:link,
+    .dashboard-card .button:visited {
+      color: #fff !important;
+      text-decoration: none;
+    }
+  </style>
+
+  <div class="dashboard-grid">
+
+    <div class="dashboard-card">
+      <h3 style="margin:0;">Active Speakers</h3>
+      <div class="stat-number">{{ approved_speakers }}</div>
+      <div class="dashboard-actions">
+        <a href="/admin/speakers/speakerprofile/" class="button">Approved speaker profiles</a>
+      </div>
+    </div>
+
+    <div class="dashboard-card">
+      <h3 style="margin:0;">Speaker Requests</h3>
+      <div class="stat-number">{{ pending }}</div>
+      <div class="stat-number" style="font-size:22px; margin-top:10px;">{{ accepted }}</div>
+      <div class="dashboard-actions">
+        <a href="/admin/requests/speakerrequest/?status__exact=pending" class="button">Pending</a>
+        <a href="/admin/requests/speakerrequest/?status__exact=accepted" class="button">Accepted</a>
+      </div>
+    </div>
+
+    <div class="dashboard-card">
+      <h3 style="margin:0;">Users</h3>
+      <div class="stat-number">{{ total_users }}</div>
+      <div class="dashboard-actions">
+        <a href="/admin/users/userprofile/" class="button">Registered users</a>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,91 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --pyspeaker-primary: #1f4f72;
+  --pyspeaker-primary-dark: #163953;
+  --pyspeaker-accent: #2f77a9;
+  --pyspeaker-bg: #f4f9fd;
+  --pyspeaker-border: #d5e2ec;
+}
+
+body,
+.content-wrapper,
+.main-header,
+.main-sidebar,
+.brand-link,
+.nav-sidebar .nav-link,
+.content,
+.card,
+.btn,
+.form-control,
+.select2-container--default .select2-selection--single {
+  font-family: "Manrope", "Segoe UI", sans-serif;
+}
+
+body {
+  background: var(--pyspeaker-bg);
+}
+
+.main-header,
+.content-header,
+.content-header .container-fluid {
+  background: #ffffff;
+}
+
+.brand-link {
+  background: #0f2f45 !important;
+  color: #ffffff !important;
+}
+
+.brand-link .brand-image {
+  border-radius: 10px;
+  padding: 2px;
+  background: #1f4f72;
+  box-shadow: 0 6px 14px rgba(18, 54, 79, 0.35);
+}
+
+.main-sidebar,
+.sidebar {
+  background: #0f2f45;
+}
+
+.nav-sidebar .nav-link {
+  color: #d7e6f0;
+}
+
+.nav-sidebar .nav-link.active {
+  background: var(--pyspeaker-primary) !important;
+  color: #ffffff !important;
+}
+
+.nav-sidebar .nav-link:hover {
+  background: rgba(47, 119, 169, 0.16);
+  color: #ffffff;
+}
+
+.card,
+.small-box,
+.info-box {
+  border-radius: 12px;
+  border: 1px solid var(--pyspeaker-border);
+  box-shadow: 0 8px 22px rgba(18, 54, 79, 0.08);
+}
+
+.btn-primary,
+.btn-primary:focus {
+  background: var(--pyspeaker-primary);
+  border-color: var(--pyspeaker-primary);
+}
+
+.btn-primary:hover {
+  background: var(--pyspeaker-primary-dark);
+  border-color: var(--pyspeaker-primary-dark);
+}
+
+a {
+  color: var(--pyspeaker-accent);
+}
+
+.table thead th {
+  color: #244058;
+}

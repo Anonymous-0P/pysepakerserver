@@ -1,0 +1,13 @@
+{% extends "admin/change_form.html" %}
+
+{% block object-tools-items %}
+    {{ block.super }}
+    {% if user_change_url and user_password_url %}
+        <li>
+            <a href="{{ user_change_url }}">Edit user</a>
+        </li>
+        <li>
+            <a href="{{ user_password_url }}">Change password</a>
+        </li>
+    {% endif %}
+{% endblock %}

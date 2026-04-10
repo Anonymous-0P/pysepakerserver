@@ -1,0 +1,166 @@
+{% extends "admin/change_list.html" %}
+
+{% block result_list %}
+  <style>
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 8px 0 4px;
+    }
+    .toolbar a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid #c7d9e8;
+      background: #ffffff;
+      color: #1f4f72;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .toolbar a:hover {
+      background: #f2f8fd;
+      border-color: #9fbad0;
+    }
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .role-card {
+      border: 1px solid #d5e2ec;
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .role-card h2 {
+      margin: 0;
+      padding: 10px 12px;
+      background: #1f4f72;
+      color: #fff;
+      font-size: 14px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .role-card table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .role-card th,
+    .role-card td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #edf2f7;
+      font-size: 13px;
+    }
+    .role-card th {
+      background: #f4f9fd;
+      text-align: left;
+      color: #2a4b63;
+    }
+    .role-card tr:last-child td {
+      border-bottom: none;
+    }
+    @media (max-width: 1100px) {
+      .role-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+      }
+    }
+    @media (max-width: 720px) {
+      .role-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+  <div class="toolbar">
+    <a href="{% url 'admin:auth_user_changelist' %}">
+      Django User Records
+    </a>
+  </div>
+
+  <div class="role-grid">
+    <div class="role-card">
+      <h2>Speakers</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for profile in speakers %}
+            <tr>
+              <td><a href="{% url 'admin:users_userprofile_change' profile.id %}">{{ profile.user.username }}</a></td>
+            </tr>
+          {% empty %}
+            <tr><td>No speakers found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="role-card">
+      <h2>Organizers</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for profile in organizers %}
+            <tr>
+              <td><a href="{% url 'admin:users_userprofile_change' profile.id %}">{{ profile.user.username }}</a></td>
+            </tr>
+          {% empty %}
+            <tr><td>No organizers found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="role-card">
+      <h2>Employees</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for profile in employees %}
+            <tr>
+              <td><a href="{% url 'admin:users_userprofile_change' profile.id %}">{{ profile.user.username }}</a></td>
+            </tr>
+          {% empty %}
+            <tr><td>No employees found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="role-card">
+      <h2>Admins</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for profile in admins %}
+            <tr>
+              <td><a href="{% url 'admin:users_userprofile_change' profile.id %}">{{ profile.user.username }}</a></td>
+            </tr>
+          {% empty %}
+            <tr><td>No admins found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
