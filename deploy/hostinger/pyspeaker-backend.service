@@ -1,0 +1,19 @@
+[Unit]
+Description=PySpeaker Django Backend (Gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/pyspeaker/backend
+EnvironmentFile=/var/www/pyspeaker/backend/.env
+ExecStart=/var/www/pyspeaker/.venv/bin/gunicorn pyspeaker.wsgi:application -c /var/www/pyspeaker/backend/gunicorn.conf.py
+Restart=always
+RestartSec=5
+KillSignal=SIGQUIT
+TimeoutStopSec=30
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

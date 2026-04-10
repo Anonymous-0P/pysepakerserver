@@ -7,6 +7,12 @@ A Python community speaker booking platform inspired by ACM Speakers.
 - Backend: Django, Django REST Framework
 - Database: SQLite
 
+## Production deployment (Hostinger VPS)
+- Full VPS runbook: `docs/hostinger-vps-deployment.md`
+- Backend environment template: `backend/.env.example`
+- Frontend environment template: `frontend/.env.production.example`
+- Deployment assets (systemd, Nginx, bootstrap script): `deploy/hostinger/`
+
 ## Features
 - Speaker registration & approval
 - Python speaker profiles with videos
@@ -45,4 +51,13 @@ and print the next steps for importing into Postgres.
 ```bash
 cd backend
 python manage.py runserver
+```
+
+Frontend development server:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
