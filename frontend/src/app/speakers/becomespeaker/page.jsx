@@ -503,7 +503,12 @@ export default function BecomeSpeakerPage() {
         }
       });
 
+
+      formData.set("first_name", first_name);
       formData.set("name", fullName);
+      formData.set("middle_name", middle_name);
+      formData.set("last_name", last_name);
+      formData.set("title", title);
       formData.set("affiliation", employer);
       formData.set("python_expertise", expertise);
       formData.set("video_1", lecture_video_url || "");
@@ -534,11 +539,17 @@ export default function BecomeSpeakerPage() {
         message: "Speaker profile submitted for approval.",
       });
     } catch (err) {
-      setFormStatus({
-        type: "error",
-        message: err.response?.data?.error || "Unable to submit profile",
-      });
-    }
+  console.log("FULL ERROR:", err);
+  console.log("RESPONSE DATA:", err.response?.data);
+
+  setFormStatus({
+    type: "error",
+    message:
+      JSON.stringify(err.response?.data) ||
+      err.response?.data?.error ||
+      "Unable to submit profile",
+  });
+}
   };
 
   return (

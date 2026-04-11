@@ -79,16 +79,9 @@ SECRET_KEY = _get_env("SECRET_KEY", "django-insecure-PySpeaker-secret-key")
 DEBUG = _get_env_bool("DEBUG", False)
 ENABLE_JAZZMIN = _get_env_bool("ENABLE_JAZZMIN", _has_module("jazzmin"))
 
-DEFAULT_ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
-ALLOWED_HOSTS = _get_env_list("ALLOWED_HOSTS", None)
-if not ALLOWED_HOSTS:
-    ALLOWED_HOSTS = DEFAULT_ALLOWED_HOSTS if DEBUG else []
-if not DEBUG and not ALLOWED_HOSTS:
-    raise ImproperlyConfigured(
-        "ALLOWED_HOSTS must be configured when DEBUG is false."
-    )
-
-
+DEFAULT_ALLOWED_HOSTS = ["82.112.238.24","127.0.0.1", "localhost"]
+ALLOWED_HOSTS = ["82.112.238.24", "127.0.0.1", "localhost"]
+DEBUG = False
 # ======================
 # INSTALLED APPS
 # ======================
@@ -162,9 +155,9 @@ JAZZMIN_SETTINGS = {
 # MIDDLEWARE
 # ======================
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware" if _has_module("whitenoise") else None,
-    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -325,13 +318,37 @@ BACKEND_BASE_URL = _get_env(
 CORS_ALLOWED_ORIGINS = _get_env_list("CORS_ALLOWED_ORIGINS", None)
 if not CORS_ALLOWED_ORIGINS:
     if DEBUG:
-        CORS_ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
+        CORS_ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000","http://82.112.238.24:3000"]
     elif FRONTEND_BASE_URL:
         CORS_ALLOWED_ORIGINS = [FRONTEND_BASE_URL]
     else:
         CORS_ALLOWED_ORIGINS = []
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "authorization",
+    "content-type",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
+]
 
+CORS_ALLOW_METHODS = [
+    "DELETE",
+    "GET",
+    "OPTIONS",
+    "PATCH",
+    "POST",
+    "PUT",
+]
+
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24  # 24 hours
 CORS_ALLOWED_ORIGIN_REGEXES = _get_env_list("CORS_ALLOWED_ORIGIN_REGEXES", [])
 
 CSRF_TRUSTED_ORIGINS = _get_env_list("CSRF_TRUSTED_ORIGINS", None)
@@ -346,7 +363,7 @@ EMAIL_BACKEND = _get_env(
     "EMAIL_BACKEND",
     "django.core.mail.backends.smtp.EmailBackend",
 )
-EMAIL_HOST = _get_env("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_HOST = _get_env("EMAIL_HOST", "smtp.hostinger.com")
 EMAIL_PORT = int(_get_env("EMAIL_PORT", 587))
 EMAIL_USE_TLS = _get_env_bool("EMAIL_USE_TLS", True)
 EMAIL_HOST_USER = _get_env("EMAIL_HOST_USER", "")
@@ -363,7 +380,7 @@ EMAIL_ASYNC_ENABLED = _get_env_bool("EMAIL_ASYNC_ENABLED", True)
 # ======================
 MEDIA_URL = _get_env("MEDIA_URL", "/media/")
 MEDIA_ROOT = Path(_get_env("MEDIA_ROOT", str(BASE_DIR / "media")))
-
+STATIC_ROOT = "/var/www/pyspeaker/backend/staticfiles"
 
 # ======================
 # SECURITY (PRODUCTION)

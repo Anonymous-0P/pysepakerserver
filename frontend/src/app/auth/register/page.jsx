@@ -61,13 +61,13 @@ export default function RegisterPage() {
 
     try {
       if (form.role === "organizer") {
-        if (form.organizer_community_affiliation !== "yes") {
-          setStatus({
-            type: "error",
-            message: "Organizers must be affiliated with a Python community.",
+       if (form.organizer_community_affiliation !== "yes") {
+         setStatus({
+           type: "error",
+           message: "Organizers must be affiliated with a Python community.",
           });
           setLoading(false);
-          return;
+         return;
         }
         if (!form.organizer_community_name.trim()) {
           setStatus({
